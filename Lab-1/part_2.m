@@ -3,15 +3,28 @@ clear
 
 TD = 0.1; 
 Tau = 0.01;
-K = 0.2;
+KB = 2.2;
+Kd = 14.6;
 % Generate Initial Transfer Function D(s)
 % and divide by Tau to make the denominator monic
 num = [TD, 1]/Tau;
 den = [Tau, 1]/Tau;
 
 D = tf(num, den);
+D = D;
+zero_D = zero(D);
+pole_D = pole(D);
 disp(D);
 
+T = 0.04;
+NUM = [1,- exp(zero_D * T)]
+DEN = [1, - exp(pole_D * T)]
+Dd = tf(NUM, DEN, T)
+disp(Dd);
+
+Kd  = 2.2 / ( ( 1 - exp(zero_D * T ) ) / ( 1 - exp ( pole_D * T ) ) );
+
+% bode(KB*D, 'b', Kd*Dd, 'r--');
 
 Kt = 0.042;    % Motor torque constant (N.m/A)
 Km = 0.042;    % Back-EMF constant (V/(rad/s)) - often numerically equal to Kt
@@ -37,8 +50,11 @@ den = [Jeq*Rm, Kt * Km, 0]/ (Jeq*Rm);
 P = tf(num, den);
 disp(P);
 
-% Display the data
-L = D*P;
+P_zoh = c2d(P, T, 'zoh');
+disp(P_zoh);
+% 
+% % Display the data
+% L = D*P;
 %disp(L);
 %print("Zeros");
 %disp(zero(C));
@@ -47,3 +63,29 @@ L = D*P;
 
 % plot the root locus
 %rlocus(L, [0:0.001:5]);
+
+% 3 - Further Analysis ---------------
+K = 1;
+C = K*D;
+L = C*P;
+
+% fprintf("C\n");
+% disp(pole(C));
+% disp(zero(C));
+% 
+% fprintf("L\n");
+% disp(pole(L));
+% disp(zero(L));
+% 
+% fprintf("P\n");
+% disp(pole(P));
+% disp(zero(P));
+% 
+% bode (P, C, L);
+% legend P C L;
+
+K_A = 0.2;
+K_B = 2.2;
+
+bode (K_A*L, K_B*L);
+legend('Gain A', 'Gain B');
